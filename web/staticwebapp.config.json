@@ -1,0 +1,9 @@
+{
+  "mimeTypes": {
+    ".pck": "application/octet-stream",
+    ".wasm": "application/wasm"
+  },
+  "globalHeaders": {
+    "Cache-Control": "no-cache"
+  }
+}

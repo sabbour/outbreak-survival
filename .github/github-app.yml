@@ -1,0 +1,4 @@
+scripts:
+  - name: Run
+    command: python -u -m http.server 8000 --bind 127.0.0.1 --directory web
+server_ready_pattern: 'Serving HTTP on .* \((http://127\.0\.0\.1:8000/)'

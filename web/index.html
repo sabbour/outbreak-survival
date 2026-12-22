@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outbreak Survival</title>
+<style>
+* { box-sizing: border-box }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #10191a; color: #f5eedb; font: 16px system-ui, sans-serif }
+#canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none }
+#boot, #rotate { position: absolute; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; background: #10191a }
+#boot[hidden], #rotate { display: none }
+@media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid } }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas" aria-label="Outbreak Survival game" tabindex="0"></canvas>
+<div id="boot" role="status">Loading Outbreak Survival…</div>
+<div id="rotate">Turn your phone sideways to play.</div>
+<script src="index.js"></script>
+<script>
+const boot = document.getElementById("boot");
+const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":447504,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+document.getElementById("canvas").addEventListener("contextmenu", event => event.preventDefault());
+engine.startGame().then(() => { boot.hidden = true; }).catch(error => {
+  boot.textContent = "The game could not start. Use a browser with WebGL 2 and reload.";
+  console.error(error);
+});
+// Play full screen: desktop enters full screen when the game captures the mouse; touch enters on the first tap.
+const canvas = document.getElementById("canvas");
+const coarse = matchMedia("(pointer: coarse)").matches;
+let relock = false;
+function enterFullscreen() {
+  const root = document.documentElement;
+  if (document.fullscreenElement || !root.requestFullscreen) return;
+  root.requestFullscreen({ navigationUI: "hide" }).then(() => {
+    if (coarse && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+  }).catch(() => {});
+}
+document.addEventListener("pointerlockchange", () => {
+  if (document.pointerLockElement === canvas) {
+    relock = true;
+    enterFullscreen();
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement && relock && document.pointerLockElement !== canvas) canvas.requestPointerLock();
+  if (!document.fullscreenElement) relock = false;
+});
+canvas.addEventListener("touchend", () => { if (boot.hidden) enterFullscreen(); });
+</script>
+</body>
+</html>
+
